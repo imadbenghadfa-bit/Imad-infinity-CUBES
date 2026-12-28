@@ -44,7 +44,7 @@ static float terrainHeight(int x,int z){
 struct Renderer {
  EGLDisplay display=EGL_NO_DISPLAY; EGLSurface surface=EGL_NO_SURFACE; EGLContext context=EGL_NO_CONTEXT;
  GLuint program=0,vbo=0; GLint mvpLoc=-1,colorLoc=-1; int width=1,height=1;
- float yaw=0.35f,pitch=0.48f,lastX=0,lastY=0; bool dragging=false;
+ float yaw=0.35f,pitch=0.20f,lastX=0,lastY=0; bool dragging=false;
  bool init(ANativeWindow* w){
   display=eglGetDisplay(EGL_DEFAULT_DISPLAY); if(display==EGL_NO_DISPLAY||!eglInitialize(display,0,0))return false;
   const EGLint attrs[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT,EGL_SURFACE_TYPE,EGL_WINDOW_BIT,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_DEPTH_SIZE,24,EGL_NONE};
