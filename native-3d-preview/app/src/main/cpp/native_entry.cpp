@@ -93,7 +93,7 @@ struct Renderer {
    drawCube(vp,(float)x,h+0.12f,(float)z,1.015f,0.25f,1.015f,0.22f,0.62f,0.20f);
   }
   // A shallow blue lake at the edge of the meadow.
-  for(int x=5;x<=9;x++)for(int z=7;z<=10;z++)drawCube(vp,x,-0.02f,z,0.98f,0.10f,0.98f,0.12f,0.48f,0.82f);
+  for(int x=5;x<=9;x++)for(int z=7;z<=10;z++)drawCube(vp,x,0.22f,z,0.98f,0.10f,0.98f,0.12f,0.48f,0.82f);
   // Dense, unmistakable block trees around the clearing.
   tree(vp,-7,terrainHeight(-7,1)+0.18f,1); tree(vp,-5,terrainHeight(-5,5)+0.18f,5);
   tree(vp,7,terrainHeight(7,2)+0.18f,2); tree(vp,9,terrainHeight(9,-1)+0.18f,-1);
