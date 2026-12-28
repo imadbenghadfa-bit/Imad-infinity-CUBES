@@ -39,7 +39,7 @@ static float terrainHeight(int x,int z){
  h+=1.15f*expf(-((x-7)*(x-7)+(z+5)*(z+5))/34.0f);
  h+=0.85f*expf(-((x+8)*(x+8)+(z+8)*(z+8))/28.0f);
  h+=0.42f*sinf(x*0.55f+z*0.22f)*cosf(z*0.38f);
- return floorf(h*2.0f+0.5f)*0.5f;
+ return floorf(h+0.5f);
 }
 struct Renderer {
  EGLDisplay display=EGL_NO_DISPLAY; EGLSurface surface=EGL_NO_SURFACE; EGLContext context=EGL_NO_CONTEXT;
@@ -86,9 +86,11 @@ struct Renderer {
   // Minecraft-style voxel ground: grass caps, visible dirt layers, and stone below.
   for(int x=-11;x<=11;x++)for(int z=-11;z<=11;z++){
    float h=terrainHeight(x,z);
-   drawCube(vp,(float)x,h-0.5f,(float)z,1,1,1,0.40f,0.27f,0.15f);
+   for(int layer=-3;layer<(int)h;layer++){
+    if(layer<(int)h-2)drawCube(vp,(float)x,layer+0.5f,(float)z,1,1,1,0.43f,0.40f,0.34f);
+    else drawCube(vp,(float)x,layer+0.5f,(float)z,1,1,1,0.40f,0.27f,0.15f);
+   }
    drawCube(vp,(float)x,h+0.12f,(float)z,1.015f,0.25f,1.015f,0.22f,0.62f,0.20f);
-   if(h>0.35f)drawCube(vp,(float)x,h-1.45f,(float)z,1,1,1,0.43f,0.39f,0.32f);
   }
   // A shallow blue lake at the edge of the meadow.
   for(int x=5;x<=9;x++)for(int z=7;z<=10;z++)drawCube(vp,x,-0.02f,z,0.98f,0.10f,0.98f,0.12f,0.48f,0.82f);
