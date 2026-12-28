@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#152333">
+<title>INFINITE CUBES — مغامرة المكعبات</title>
+<style>
+:root{--glass:#101c2bdc;--line:#ffffff38}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142333;color:#fff;font-family:system-ui,Arial;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+button{font:inherit;color:white;background:#1a2b3bdc;border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+button:active{filter:brightness(1.4);transform:scale(.97)}
+#ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:8px 11px;backdrop-filter:blur(6px)}
+#top{position:absolute;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#brand{color:#c8f3a0;font-weight:950;letter-spacing:1px;font-size:15px}
+#stats{font-size:12px;line-height:1.7}
+#worldname{font-weight:800}
+#quick{display:flex;gap:5px;pointer-events:auto}
+#quick button{font-size:12px;padding:7px 9px}
+#hotbar{position:absolute;bottom:119px;left:50%;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto;direction:ltr}
+.slot{width:42px;height:43px;padding:0;position:relative;display:grid;place-items:center;font-size:20px;background:#142333e8}
+.slot.sel{border:2px solid #d8ff9b;background:#526b42}
+.slot small{position:absolute;bottom:0;right:4px;font-size:9px}
+#bottom{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end}
+#pad{display:grid;grid-template-columns:46px 46px 46px;grid-template-rows:46px 46px 46px;gap:3px;pointer-events:auto}
+#pad button{padding:0;font-size:20px;font-weight:900}
+#pad .up{grid-column:2;grid-row:1}#pad .left{grid-column:1;grid-row:2}#pad .down{grid-column:2;grid-row:2}#pad .right{grid-column:3;grid-row:2}
+#acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;max-width:62%}
+#acts button{font-size:12px;padding:11px 10px;min-width:57px}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:10px;background:#101c2bdf;opacity:0;transition:opacity .18s;font-weight:800;white-space:nowrap}
+#fps{font-size:10px;color:#b8d6e9}
+#overlay{position:fixed;inset:0;background:#07111eea;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:auto;z-index:5}
+.dialog{width:min(480px,100%);max-height:92vh;overflow:auto;background:#172839;border:1px solid #ffffff35;border-radius:18px;padding:20px;box-shadow:0 20px 80px #0009}
+.dialog h1{margin:0;color:#c8f3a0;font-size:28px}.dialog p{color:#d2e0e8;line-height:1.65;font-size:14px}
+.primary{background:#a8dc77;color:#172615;border:0;font-weight:900;padding:12px 22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row button{flex:1}
+.hidden{display:none!important}
+#craftlist{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#craftlist button{font-size:12px;text-align:right}
+@media(min-width:850px){#pad{transform:scale(.85);transform-origin:bottom left}#hotbar{bottom:18px}#bottom{bottom:16px}#acts button{font-size:14px}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+ <div id="top">
+  <div class="panel"><div id="brand">INFINITE CUBES</div><div id="worldname">🌲 الوادي الأخضر</div><div id="stats">❤️ <b id="hp">10</b>　🍖 <b id="hunger">10</b><br>🪵 <b id="wood">0</b>　🪨 <b id="stone">0</b>　💎 <b id="crystal">0</b><br><span id="clock">☀️ النهار</span>　<span id="day">اليوم 1</span></div><div id="fps">FPS: --</div></div>
+  <div id="quick"><button id="craft">🛠️ الصناعة</button><button id="save">💾 حفظ</button><button id="menuBtn">☰</button></div>
+ </div>
+ <div id="hotbar">
+  <button class="slot sel" data-item="grass">🟩<small>1</small></button><button class="slot" data-item="wood">🪵<small>2</small></button><button class="slot" data-item="stone">🪨<small>3</small></button><button class="slot" data-item="sand">🟨<small>4</small></button><button class="slot" data-item="crystal">💎<small>5</small></button>
+ </div>
+ <div id="bottom">
+  <div id="pad"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
+  <div id="acts"><button id="attack">⚔️ هجوم</button><button id="mine">⛏️ كسر</button><button id="place">🧱 بناء</button><button id="eat">🍎 أكل</button></div>
+ </div>
+ <div id="toast"></div>
+</div>
+<div id="overlay"><div class="dialog" id="mainDialog">
+<h1>INFINITE CUBES</h1><p>ابنِ عالمك، اكتشف الكهوف، واجه مخلوقات الليل، واجمع البلورات النادرة. عالم مكعبات خفيف يعمل بالمتصفح على الهاتف والحاسوب.</p>
+<div class="row"><button class="primary" id="newWorld">🌍 عالم جديد</button><button id="continue">▶ متابعة / تحميل</button></div>
+<p><b>المناطق:</b> غابة خضراء • صحراء • ثلوج • مستنقع • جزر مرجانية • كهوف بلورية.</p>
+<p><small>التحكم: الأسهم أو WASD للحركة، Space للهجوم، الأزرار على الشاشة للمس.</small></p>
+</div>
+<div class="dialog hidden" id="craftDialog"><h2>🛠️ طاولة الصناعة</h2><p>اصنع أدوات ومواد تساعدك على النجاة.</p><div id="craftlist"></div><div class="row"><button id="closeCraft">إغلاق</button></div></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('c'),g=canvas.getContext('2d',{alpha:false});
+let vw=innerWidth,vh=innerHeight,dpr=1;
+function resize(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const SIZE=72, TILE=26, SAVE='infinite-cubes-save-v1';
+let seed=82731;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const biomes=['meadow','forest','desert','snow','swamp','coral'];
+const biomeNames={meadow:'🌾 المروج الهادئة',forest:'🌲 الغابة العميقة',desert:'🏜️ الصحراء الذهبية',snow:'❄️ قمم الثلج',swamp:'🟣 المستنقع الغامض',coral:'🏝️ الجزر المرجانية',cave:'💎 الكهوف البلورية'};
+const palette={
+grass:['#79bf59','#579b43','#3e7937'],forest:['#568d42','#3f7436','#2c5d31'],desert:['#e4c77b','#c9a65c','#a88845'],snow:['#e8f1f2','#b8d1d8','#91b2be'],swamp:['#788c54','#5e7045','#435a3c'],coral:['#72c5bd','#479e9b','#327e83'],caveEntrance:['#b08b6b','#80634f','#594636'],water:['#5cb6d1','#3799b9','#267b9d'],stone:['#a9b2bb','#818b95','#626e79'],tree:['#97603a','#754626','#54341f'],wood:['#b77a45','#925b31','#704322'],sand:['#e7cf88','#c8ae69','#a28a4c'],crystal:['#9ee9ff','#58b9d9','#367eae'],cave:['#4c4c65','#37394e','#25283b'],mushroom:['#c66a92','#a44c77','#75385b']
+};
+let map=[],biomeMap=[],player={x:36,y:36,hp:10,hunger:10,wood:0,stone:0,crystal:0,sand:0,grass:0,food:3,plank:0,torch:0,sword:0},mobs=[],day=1,clock=0,selected='grass',cave=false,worldName='',toastLeft=0,last=0,frames=0,fps=60,fpsTimer=0;
+function genWorld(){seed=(Math.random()*1e9)>>>0;map=[];biomeMap=[];mobs=[];for(let y=0;y<SIZE;y++){map[y]=[];biomeMap[y]=[];for(let x=0;x<SIZE;x++){let v=Math.sin(x*.12)+Math.cos(y*.1)+Math.sin((x+y)*.055);let b=v>1.15?'forest':v<-.95?'desert':(x+y)%29<5?'snow':(x*3+y*7)%47<5?'swamp':(x*5+y*2)%67<5?'coral':'meadow';biomeMap[y][x]=b;let r=rnd(),t=b==='desert'?'sand':b==='snow'?'snow':b==='swamp'?'swamp':b==='coral'?'coral':'grass';if(r<.018)t='caveEntrance';else if(r<.055)t='water';else if(r<.14)t='tree';else if(r<.19)t='stone';else if(r<.205)t='mushroom';map[y][x]=t}}
+ player={x:36,y:36,hp:10,hunger:10,wood:0,stone:0,crystal:0,sand:0,grass:0,food:3,plank:0,torch:0,sword:0};map[36][36]='grass';clock=0;day=1;cave=false;worldName='عالم جديد';spawnMobs()}
+function spawnMobs(){mobs=[];for(let i=0;i<20;i++){let x=5+Math.floor(rnd()*(SIZE-10)),y=5+Math.floor(rnd()*(SIZE-10));let b=biomeMap[y][x];let kind=b==='snow'?'frostling':b==='swamp'?'bogbeast':b==='desert'?'scorpion':b==='coral'?'reefcrab':rnd()<.5?'slime':'nightling';mobs.push({x,y,kind,hp:kind==='nightling'?2:3,alive:true,step:rnd()*5})}}
+function inBounds(x,y){return x>=0&&y>=0&&x<SIZE&&y<SIZE}
+function tile(x,y){return inBounds(x,y)?map[y][x]:'water'}
+function biomeAt(){return cave?'cave':biomeMap[player.y][player.x]}
+function project(x,y,z=0){let tw=Math.min(32,(vw-20)/15),th=tw*.5;return{x:vw/2+(x-player.x-y+player.y)*tw*.72,y:vh*.48+(x-player.x+y-player.y)*th*.72-z*tw*.6,tw,th}}
+function poly(a,col){g.fillStyle=col;g.beginPath();g.moveTo(...a[0]);for(let p of a.slice(1))g.lineTo(...p);g.closePath();g.fill()}
+function drawCube(x,y,type,z=0){let p=project(x,y,z),a=p.tw*.72,b=p.th*.72,h=p.tw*.48,c=palette[type]||palette.grass;
+poly([[p.x,p.y-h],[p.x+a,p.y-h+b],[p.x,p.y-h+2*b],[p.x-a,p.y-h+b]],c[0]);
+poly([[p.x-a,p.y-h+b],[p.x,p.y-h+2*b],[p.x,p.y+2*b],[p.x-a,p.y+b]],c[1]);
+poly([[p.x+a,p.y-h+b],[p.x,p.y-h+2*b],[p.x,p.y+2*b],[p.x+a,p.y+b]],c[2]);
+if(type==='tree'){poly([[p.x-p.tw*.13,p.y-h*.15],[p.x+p.tw*.13,p.y-h*.15],[p.x+p.tw*.13,p.y+h],[p.x-p.tw*.13,p.y+h]],'#79502e');g.fillStyle='#286c3c';g.beginPath();g.arc(p.x,p.y-h*1.2,p.tw*.46,0,7);g.fill();g.beginPath();g.arc(p.x-p.tw*.27,p.y-h*.95,p.tw*.3,0,7);g.fill();g.beginPath();g.arc(p.x+p.tw*.27,p.y-h*.95,p.tw*.3,0,7);g.fill()}
+if(type==='mushroom'){g.fillStyle='#f2d6e6';g.fillRect(p.x-2,p.y-h,p.tw*.13,p.tw*.35);g.fillStyle='#b94c7b';g.beginPath();g.arc(p.x,p.y-h,p.tw*.23,Math.PI,0);g.fill()}
+if(type==='caveEntrance'){g.fillStyle='#171827';g.beginPath();g.ellipse(p.x,p.y-h*.2,p.tw*.34,p.tw*.23,0,0,Math.PI*2);g.fill();g.fillStyle='#c9a8ff';g.fillRect(p.x-2,p.y-h*.45,4,5)}
+if(type==='crystal'){g.fillStyle='#b4f2ff';poly([[p.x,p.y-h*1.7],[p.x+5,p.y-h*.5],[p.x,p.y],[p.x-5,p.y-h*.5]],'#b4f2ff')}
+}
+function drawMob(m){let p=project(m.x,m.y),colors={slime:'#62d66c',nightling:'#494c86',frostling:'#a5e6f1',bogbeast:'#8b9a47',scorpion:'#c58b46',reefcrab:'#e46f77'};g.fillStyle=colors[m.kind]||'#6bcd70';g.fillRect(p.x-8,p.y-23,16,15);g.fillRect(p.x-10,p.y-13,20,6);g.fillStyle='#fff';g.fillRect(p.x-4,p.y-19,3,3);g.fillRect(p.x+3,p.y-19,3,3);g.fillStyle='#17202a';g.fillRect(p.x-3,p.y-18,1,2);g.fillRect(p.x+4,p.y-18,1,2)}
+function draw(){let b=biomeAt(),night=clock>780&&clock<1120;g.fillStyle=cave?'#161725':night?'#17263b':b==='snow'?'#b7d6e1':b==='desert'?'#d9b979':b==='swamp'?'#7b8b69':b==='coral'?'#7dcac2':'#8bc7e5';g.fillRect(0,0,vw,vh);
+let startX=Math.max(0,player.x-13),endX=Math.min(SIZE,player.x+14),startY=Math.max(0,player.y-13),endY=Math.min(SIZE,player.y+14);
+for(let sum=0;sum<2*SIZE;sum++)for(let y=startY;y<endY;y++){let x=sum-y;if(x<startX||x>=endX)continue;let t=cave?(map[y][x]==='stone'?'cave':(rndSeed(x,y)>.91?'crystal':'cave')):map[y][x];drawCube(x,y,t)}
+for(let m of mobs)if(m.alive&&Math.abs(m.x-player.x)<12&&Math.abs(m.y-player.y)<12)drawMob(m);
+let p=project(player.x,player.y);g.fillStyle='#244f9a';g.fillRect(p.x-7,p.y-25,14,20);g.fillStyle='#e9bd91';g.fillRect(p.x-6,p.y-37,12,13);g.fillStyle='#27252a';g.fillRect(p.x-4,p.y-33,2,3);g.fillRect(p.x+2,p.y-33,2,3);
+if(night||cave){g.fillStyle=cave?'#07091688':'#07152b66';g.fillRect(0,0,vw,vh)}
+document.getElementById('hp').textContent=player.hp;document.getElementById('hunger').textContent=player.hunger;document.getElementById('wood').textContent=player.wood+player.plank;document.getElementById('stone').textContent=player.stone;document.getElementById('crystal').textContent=player.crystal;document.getElementById('day').textContent='اليوم '+day;document.getElementById('clock').textContent=cave?'🌑 داخل الكهف':night?'🌙 الليل':'☀️ النهار';document.getElementById('worldname').textContent=biomeNames[b]||'عالم المكعبات'}
+function rndSeed(x,y){let n=Math.sin(x*127.1+y*311.7+seed)*43758.5453;return n-Math.floor(n)}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;toastLeft=1.7}
+function move(dx,dy){let nx=Math.max(0,Math.min(SIZE-1,player.x+dx)),ny=Math.max(0,Math.min(SIZE-1,player.y+dy));if(tile(nx,ny)!=='water'){player.x=nx;player.y=ny;clock+=2;if(clock>=1200){clock=0;day++;player.hunger=Math.max(0,player.hunger-1);if(player.hunger===0)player.hp=Math.max(0,player.hp-1);if(player.hp===0){toast('انتهت المغامرة! اضغط متابعة للعودة');player.hp=5}}if(Math.random()<.025)mobTurn()}}
+function mobTurn(){for(let m of mobs){if(!m.alive)continue;let dx=player.x-m.x,dy=player.y-m.y;if(Math.abs(dx)+Math.abs(dy)<7){m.x+=Math.sign(dx);m.y+=Math.sign(dy);if(Math.abs(dx)+Math.abs(dy)<=1){player.hp=Math.max(0,player.hp-1);toast('⚠️ هاجمك مخلوق!')}}else if(Math.random()<.18){m.x=Math.max(1,Math.min(SIZE-2,m.x+(Math.random()<.5?1:-1)));m.y=Math.max(1,Math.min(SIZE-2,m.y+(Math.random()<.5?1:-1)))}}}
+function nearTarget(){let list=[[0,-1],[1,0],[0,1],[-1,0]];for(let [dx,dy] of list){let x=player.x+dx,y=player.y+dy;if(inBounds(x,y)&&!['grass','water','snow','swamp','coral'].includes(map[y][x]))return{x,y,t:map[y][x]}}return null}
+function mine(){if(cave){cave=false;toast('خرجت من الكهف إلى سطح العالم');return}let a=nearTarget();if(!a){toast('اقترب من شجرة أو صخرة أو مدخل كهف');return}if(a.t==='caveEntrance'){cave=true;toast('دخلت الكهف البلوري! اكسر الصخور لجمع البلورات');return}if(a.t==='tree')player.wood+=3;else if(a.t==='stone')player.stone+=2;else if(a.t==='mushroom')player.food+=2;else if(a.t==='sand')player.sand+=2;map[a.y][a.x]=biomeMap[a.y][a.x]==='desert'?'sand':'grass';toast('جمعت '+(a.t==='tree'?'خشب':a.t==='stone'?'حجراً':'موارد'))}
+function attack(){let m=mobs.find(m=>m.alive&&Math.abs(m.x-player.x)+Math.abs(m.y-player.y)<=2);if(!m){toast('لا يوجد وحش قريب');return}m.hp-=player.sword?2:1;if(m.hp<=0){m.alive=false;player.food++;if(m.kind==='frostling')player.crystal++;toast('هزمت المخلوق! حصلت على غنائم')}else toast('أصبت الوحش!')}
+function place(){let x=player.x,y=player.y+1;if(!inBounds(x,y))y=player.y-1;if(map[y][x]!=='grass'&&map[y][x]!=='sand'){toast('المكان مشغول');return}let cost=selected==='wood'?'wood':selected;if((player[cost]||0)<1){toast('لا تملك هذه المادة');return}player[cost]--;map[y][x]=selected==='wood'?'tree':selected;toast('وضعت مكعباً')}
+function eat(){if(player.hunger>=10){toast('لست جائعاً');return}if(player.food<1){toast('لا يوجد طعام');return}player.food--;player.hunger=Math.min(10,player.hunger+3);toast('استعدت طاقتك')}
+const recipes=[['ألواح خشب ×4','wood',2,'plank',4],['مشعل ×2','wood',1,'torch',2],['سيف خشبي','plank',3,'sword',1],['طعام فطر ×2','mushroom',2,'food',2]];
+function openCraft(){let list=document.getElementById('craftlist');list.innerHTML='';for(let r of recipes){let btn=document.createElement('button');btn.textContent=r[0]+' — '+r[2]+' '+(r[1]==='mushroom'?'فطر':r[1]==='wood'?'خشب':'لوح');btn.onclick=()=>{let source=r[1]==='mushroom'?'food':r[1];if((player[source]||0)<r[2]){toast('الموارد غير كافية');return}player[source]-=r[2];player[r[3]]+=r[4];if(r[3]==='sword')player.sword=1;toast('تم التصنيع: '+r[0]);};list.appendChild(btn)}document.getElementById('mainDialog').classList.add('hidden');document.getElementById('craftDialog').classList.remove('hidden');document.getElementById('overlay').classList.remove('hidden')}
+function save(){let data={map,biomeMap,player,mobs,day,clock,seed,cave,worldName};try{localStorage.setItem(SAVE,JSON.stringify(data));toast('تم حفظ عالمك على هذا الجهاز')}catch(e){toast('تعذر الحفظ في المتصفح')}}
+function load(){try{let d=JSON.parse(localStorage.getItem(SAVE));if(!d)throw 0;({map,biomeMap,player,mobs,day,clock,seed,cave,worldName}=d);toast('تم تحميل عالمك');document.getElementById('overlay').classList.add('hidden')}catch(e){toast('لا يوجد حفظ سابق — أنشئ عالماً جديداً')}}
+document.getElementById('newWorld').onclick=()=>{genWorld();document.getElementById('overlay').classList.add('hidden');toast('أهلاً بك في عالمك الجديد')};
+document.getElementById('continue').onclick=load;document.getElementById('save').onclick=save;
+document.getElementById('menuBtn').onclick=()=>{document.getElementById('overlay').classList.remove('hidden');document.getElementById('mainDialog').classList.remove('hidden');document.getElementById('craftDialog').classList.add('hidden')};
+document.getElementById('craft').onclick=openCraft;document.getElementById('closeCraft').onclick=()=>document.getElementById('overlay').classList.add('hidden');
+document.getElementById('mine').onclick=mine;document.getElementById('place').onclick=place;document.getElementById('attack').onclick=attack;document.getElementById('eat').onclick=eat;
+document.querySelectorAll('.slot').forEach(el=>el.onclick=()=>{document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');selected=el.dataset.item});
+const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};document.querySelectorAll('[data-dir]').forEach(btn=>{let d=dirs[btn.dataset.dir],timer=null;btn.addEventListener('pointerdown',e=>{e.preventDefault();move(...d);timer=setInterval(()=>move(...d),155)});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>clearInterval(timer)))});
+let keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};addEventListener('keydown',e=>{if(keys[e.key]){move(...keys[e.key]);e.preventDefault()}if(e.key===' '){attack();e.preventDefault()}if('12345'.includes(e.key)){document.querySelectorAll('.slot')[Number(e.key)-1].click()}});
+let prev=0,acc=0,frameCount=0;function loop(t){let dt=Math.min(.05,(t-prev)/1000||0);prev=t;acc+=dt;frameCount++;if(acc>=1){fps=frameCount;frameCount=0;acc=0;document.getElementById('fps').textContent='FPS: '+fps}draw();if(toastLeft>0){toastLeft-=dt;if(toastLeft<=0)document.getElementById('toast').style.opacity=0}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+genWorld();
+})();
+</script></body></html>
